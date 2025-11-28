@@ -16,9 +16,18 @@ class DetalleDenunciaScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (denuncia.imageUrl.isNotEmpty)
-              Center(child: Image.network(denuncia.imageUrl, height: 200, fit: BoxFit.cover)),
+              Center(
+                child: Image.network(
+                  denuncia.imageUrl,
+                  height: 200,
+                  fit: BoxFit.cover,
+                ),
+              ),
             const SizedBox(height: 20),
-            Text("Correo: ${denuncia.correo}", style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              "Correo: ${denuncia.correo}",
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             Text("Descripción:\n${denuncia.descripcion}"),
             const SizedBox(height: 10),

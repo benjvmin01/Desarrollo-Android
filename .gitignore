@@ -1,3 +1,33 @@
+# --- Python / Flask ---
+venv/
+**/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Flask instance folder
+instance/
+
+# SQLite local DB
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# Ngrok binaries
+ngrok
+ngrok.exe
+ngrok*.zip
+
+# Logs
+*.log
+
+# System
+*.bak
+*.tmp
+
 # Miscellaneous
 *.class
 *.log
