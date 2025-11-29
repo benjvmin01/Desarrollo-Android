@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'nueva_denuncia_screen.dart';
 import 'detalle_screen.dart';
-
+import 'package:screen_protector/screen_protector.dart';
 class ListaDenunciasScreen extends StatefulWidget {
   const ListaDenunciasScreen({super.key});
   @override
@@ -16,6 +16,13 @@ class _ListaDenunciasScreenState extends State<ListaDenunciasScreen> {
   void initState() {
     super.initState();
     _future = ApiService.listDenuncias();
+    ScreenProtector.preventScreenshotOn();
+  }
+
+  @override
+  void dispose() {
+    ScreenProtector.preventScreenshotOff();
+    super.dispose();
   }
 
   void _reload() {

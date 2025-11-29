@@ -1,0 +1,6 @@
+{
+  "correo": "alumno@duocuc.cl",
+  "descripcion": "Prueba enviada con token desde PowerShell",
+  "ubicacion": { "lat": -33.45, "lng": -70.65 },
+  "foto": "data:image/png;base64,AAA"
+}

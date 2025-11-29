@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/services/user_session.dart';
-import 'register_screen.dart';
+import 'package:myapp/services/api_service.dart';
 import 'listado_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,43 +11,54 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // 1. Agregamos una llave global para identificar el Formulario
   final _formKey = GlobalKey<FormState>();
-
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
-  void _login() {
-    // 1. Primero validamos el FORMATO (que sea @duocuc.cl y no esté vacío)
-    if (_formKey.currentState!.validate()) {
-      // Obtenemos lo que escribió el usuario
-      String inputEmail = _emailCtrl.text.trim();
-      String inputPass = _passCtrl.text.trim();
+  bool _loading = false;
 
-      // 2. Preguntamos a la memoria si este usuario existe y la clave es correcta
-      bool isValid = UserSession.login(inputEmail, inputPass);
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
 
-      if (isValid) {
-        // SI coincide, entra
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const ListaDenunciasScreen()),
-        );
+  void _login() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final inputEmail = _emailCtrl.text.trim();
+    final inputPass = _passCtrl.text.trim();
+
+    setState(() => _loading = true);
+
+    try {
+      final token = await ApiService.login(email: inputEmail, password: inputPass);
+      await UserSession.saveSession(token: token, email: inputEmail);
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ListaDenunciasScreen()),
+      );
+    } catch (e) {
+      String mensaje = "Error al iniciar sesión";
+      final errStr = e.toString();
+
+      if (errStr.contains("401") || errStr.toLowerCase().contains("credencial")) {
+        mensaje = "Correo o contraseña incorrectos.";
+      } else if (errStr.toLowerCase().contains("422") || errStr.toLowerCase().contains("requerid")) {
+        mensaje = "Completa los campos requeridos.";
       } else {
-        // NO coincide
-        String mensajeError;
+        mensaje = "Error: $errStr";
+      }
 
-        if (UserSession.registeredEmail == null) {
-          mensajeError =
-              "No hay usuarios registrados. Cree una cuenta primero.";
-        } else {
-          mensajeError = "Correo o contraseña incorrectos.";
-        }
-
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(mensajeError), backgroundColor: Colors.red),
+          SnackBar(content: Text(mensaje), backgroundColor: Colors.red),
         );
       }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -58,9 +69,8 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.all(24.0),
         child: Center(
           child: SingleChildScrollView(
-            // 3. Envolvemos la columna principal en un FORM
             child: Form(
-              key: _formKey, // Asignamos la llave
+              key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -81,32 +91,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 30),
 
-                  // 4. Cambiamos TextField por TextFormField y agregamos validator
                   TextFormField(
                     controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress, // Teclado con @
+                    keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(
                       labelText: "Correo Institucional",
                       hintText: "ejemplo@duocuc.cl",
                       prefixIcon: Icon(Icons.email),
                       border: OutlineInputBorder(),
                     ),
-                    // AQUÍ ESTÁ LA MAGIA DE LA VALIDACIÓN
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return "El correo es obligatorio";
                       }
-                      // Validamos que termine EXACTAMENTE en @duocuc.cl
                       if (!value.toLowerCase().endsWith('@duocuc.cl')) {
                         return "Debe ser un correo @duocuc.cl";
                       }
-                      return null; // null significa que está correcto
+                      return null;
                     },
                   ),
 
                   const SizedBox(height: 15),
 
-                  // También cambiamos el de contraseña para validar que no esté vacío
                   TextFormField(
                     controller: _passCtrl,
                     obscureText: true,
@@ -133,21 +139,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         backgroundColor: const Color(0xFF0033A0),
                         foregroundColor: Colors.white,
                       ),
-                      onPressed: _login,
-                      child: const Text("INGRESAR"),
+                      onPressed: _loading ? null : _login,
+                      child: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text("INGRESAR"),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                    ),
-                    child: const Text(
-                      "¿No tienes cuenta? Crear una",
-                      style: TextStyle(color: Colors.blue),
-                    ),
-                  ),
+
+                  // ✔ BOTÓN •ELIMINADO•
+                  // No crear cuenta 👍
                 ],
               ),
             ),
